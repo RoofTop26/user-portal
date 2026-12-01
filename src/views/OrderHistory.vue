@@ -3,13 +3,22 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import apiClient from '../api.js'
 import { formatPrice } from '../utils/format.js'
+import Pagination from '../components/Pagination.vue'
 
 const router = useRouter()
 const orders = ref(null)
+const currentPage = ref(0)
+const totalPages = ref(0)
 
 const loadOrders = async () => {
-  const response = await apiClient.get('/portal/orders')
-  orders.value = response.data
+  const response = await apiClient.get(`/portal/orders?page=${currentPage.value}&size=10`)
+  orders.value = response.data.content
+  totalPages.value = response.data.totalPages
+}
+
+const handlePageChange = (page) => {
+  currentPage.value = page
+  loadOrders()
 }
 
 const statusColor = (status) => {
@@ -54,5 +63,7 @@ onMounted(loadOrders)
         </tr>
       </tbody>
     </table>
+
+    <Pagination :current-page="currentPage" :total-pages="totalPages" @page-change="handlePageChange" />
   </div>
 </template>
